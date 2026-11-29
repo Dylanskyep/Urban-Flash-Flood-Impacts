@@ -2419,103 +2419,79 @@ with tab_kmeans:
             )
 
 
-        # ====================================================
-        # 3D CLUSTER VIEW
-        # ====================================================
+    # ============================================================
+    # 3D CLUSTER VIEW
+    # ============================================================
 
         st.subheader(
             "Interactive 3D Cluster View"
         )
 
-
         st.caption(
-            "Conceptually, the clustering compares timing, "
-            "duration, and reported damage. This visualization "
-            "uses log-transformed duration, log-transformed damage, "
-            "and day of year."
+            "This view shows how the five flood-event groups differ "
+            "based on flood duration, reported damage, and time of year. "
+            "Each color represents a different event profile."
         )
-
 
         fig_3d = px.scatter_3d(
-
             cluster_filtered,
-
             x="duration_log",
-
             y="damage_log",
-
             z="day_of_year",
-
             color="cluster_label",
-
-            color_discrete_map=(
-                PLOTLY_CLUSTER_COLORS
-            ),
-
+            color_discrete_map=PLOTLY_CLUSTER_COLORS,
             category_orders={
-                "cluster_label":
-                    cluster_category_order()
+                "cluster_label": cluster_category_order()
             },
-
             hover_data={
-
-                "cluster_label":
-                    True,
-
-                "city":
-                    True,
-
-                "event_date":
-                    True,
-
-                "duration_hours":
-                    ":.2f",
-
-                "noaa_total_damage_usd":
-                    ":,.0f",
-
-                "duration_log":
-                    False,
-
-                "damage_log":
-                    False,
-
-                "day_of_year":
-                    True,
+                "cluster_label": True,
+                "city": True,
+                "event_date": True,
+                "duration_hours": ":.2f",
+                "noaa_total_damage_usd": ":,.0f",
+                "duration_log": False,
+                "damage_log": False,
+                "day_of_year": True,
             },
-
             labels={
-
-                "duration_log":
-                    "log(1 + Flood Duration [hours])",
-
-                "damage_log":
-                    "log(1 + NOAA Damage [USD])",
-
-                "day_of_year":
-                    "Day of Year",
-
-                "cluster_label":
-                    "Cluster",
+                "duration_log": "Flood Duration",
+                "damage_log": "Reported Damage",
+                "day_of_year": "Time of Year",
+                "cluster_label": "Cluster",
             },
         )
 
-
-        fig_3d.update_layout(
-            legend_title_text=(
-                "Cluster"
+        fig_3d.update_traces(
+            marker=dict(
+                size=5,
+                opacity=0.8,
             )
         )
 
-
-        st.plotly_chart(
-            fig_3d,
-            width="stretch",
-            key=(
-                "kmeans_3d_chart"
+        fig_3d.update_layout(
+            legend_title_text="Cluster",
+            scene=dict(
+                xaxis_title="Flood Duration",
+                yaxis_title="Reported Damage",
+                zaxis_title="Time of Year",
+            ),
+            margin=dict(
+                l=0,
+                r=0,
+                t=20,
+                b=0,
             ),
         )
 
+        st.plotly_chart(
+            fig_3d,
+            use_container_width=True,
+            key="kmeans_3d_chart",
+            config={
+                "displaylogo": False,
+                "scrollZoom": True,
+            },
+        )
 
         # ====================================================
         # SPATIAL CLUSTER MAP
